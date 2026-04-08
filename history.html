@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test History</title>
+  <style>
+    body {
+      font-family: Poppins;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .test-card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      cursor: pointer;
+    }
+
+    .test-card:hover {
+      background: #fffaf0;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Your Test History</h2>
+<div id="historyList"></div>
+
+<script>
+const tests = JSON.parse(localStorage.getItem("allTests")) || [];
+
+const container = document.getElementById("historyList");
+
+if (tests.length === 0) {
+  container.innerHTML = "<p>No tests found</p>";
+}
+
+tests.reverse().forEach(test => {
+  const div = document.createElement("div");
+  div.className = "test-card";
+
+  div.innerHTML = `
+    <b>Test ID:</b> ${test.id} <br>
+    <b>Date:</b> ${test.date} <br>
+    <b>Questions:</b> ${test.questions.length}
+  `;
+
+  div.onclick = () => {
+    localStorage.setItem("selectedTest", JSON.stringify(test.questions));
+    window.location.href = "test.html";
+  };
+
+  container.appendChild(div);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mock Test Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Main Card */
+.container {
+  width: 400px;
+  padding: 40px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+/* Title */
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #111;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 30px;
+}
+
+/* Upload Box */
+.upload-box {
+  border: 2px dashed #e5e5e5;
+  border-radius: 14px;
+  padding: 35px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.upload-box:hover {
+  border-color: #d4af37;
+  background: #fffaf0;
+  transform: translateY(-2px);
+}
+
+.upload-icon {
+  font-size: 28px;
+  color: #d4af37;
+}
+
+.upload-text {
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+}
+/* File Name */
+.file-name {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #444;
+}
+
+/* Button */
+button {
+  margin-top: 25px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #ffc402;
+  color: #111;
+}
+
+/* Footer */
+.footer {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+  <button onclick="login()" style="width:200px;">Login with Google</button>
+<div id="uploadSection" style="display:none;">
+  <div id="creditBox" style="margin-bottom:15px; font-size:14px; color:#444;"></div>
+<div class="container">
+  <h1>Mock Test Generator</h1>
+  <div class="subtitle">Upload your syllabus & generate unlimited tests</div>
+
+  <label class="upload-box">
+    <span>Click to upload syllabus (.txt recommended)</span>
+    <input type="file" id="fileInput" accept=".txt,.pdf">
+  </label>
+
+  <div class="file-name" id="fileName">No file selected</div>
+
+  <button onclick="generateTest()">Generate Mock Test</button>
+  <button onclick="openPrevious()">Previous Questions</button>
+  <button onclick="openHistory()">📋 Test History</button>
+
+  <div class="footer">Personal Exam Engine</div>
+</div>
+<button onclick="buyCredits()">Buy Credits 💰</button>
+</div>
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script type="module">
+  window.openHistory = function () {
+  window.location.href = "history.html";
+};
+  window.openPrevious = function () {
+  const saved = localStorage.getItem("savedQuestions");
+
+  if (!saved || JSON.parse(saved).length === 0) {
+    alert("No previous questions found!");
+    return;
+  }
+
+  // mark that we are loading previous
+  localStorage.setItem("loadPrevious", "true");
+
+  window.location.href = "test.html";
+};
+
+ window.buyCredits = function () {
+  const options = {
+    key: "YOUR_RAZORPAY_KEY", // from dashboard
+    amount: 4900, // ₹49 = 4900 paise
+    currency: "INR",
+    name: "AI Exam Prep",
+    description: "Buy 100 Credits",
+
+    handler: async function (response) {
+      alert("Payment successful!");
+
+      const user = auth.currentUser;
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      let currentCredits = userSnap.data().credits;
+
+      await updateDoc(userRef, {
+        credits: currentCredits + 100
+      });
+
+      alert("100 credits added!");
+    },
+
+    theme: {
+      color: "#d4af37"
+    }
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.open();
+};
+
+  import { getFirestore, doc, getDoc, setDoc, updateDoc } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+
+
+    // Import the functions you need from the SDKs you need
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBY8J44XGpy7KpaL9UouuUtoQwl_BayTLc",
+  authDomain: "my-exam-koushik.firebaseapp.com",
+  projectId: "my-exam-koushik",
+  storageBucket: "my-exam-koushik.firebasestorage.app",
+  messagingSenderId: "609811099409",
+  appId: "1:609811099409:web:264552e23319ecd8b2a6b0"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+const db = getFirestore(app);
+ 
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+  document.getElementById("uploadSection").style.display = "block";
+  document.querySelector("button").style.display = "none";
+  // 🔥 GET USER CREDITS
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+
+    const credits = userSnap.data().credits;
+
+    document.getElementById("creditBox").innerText =
+      "Credits: " + credits;
+}
+  
+});
+
+
+window.login = async function () {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await setDoc(userRef, {
+        email: user.email,
+        credits: 5
+      });
+    }
+
+    alert("Welcome " + user.displayName);
+  } catch (err) {
+    console.error(err);
+    alert("Login failed: " + err.message);
+  }
+};
+
+// ------------------ YOUR OLD CODE ------------------
+
+let syllabusText = "";
+
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+
+fileInput.addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) return;
+
+  fileName.textContent = file.name;
+
+  const reader = new FileReader();
+
+  if (file.type === "text/plain") {
+    reader.onload = function (e) {
+      syllabusText = e.target.result;
+    };
+    reader.readAsText(file);
+  } else {
+    syllabusText = file.name;
+  }
+});
+
+window.generateTest = function () {
+  if (!syllabusText) {
+    alert("Upload syllabus first!");
+    return;
+  }
+
+  localStorage.setItem("syllabus", syllabusText);
+  window.location.href = "test.html";
+};
+
+
+</script>
+
+</body>
+</html>
